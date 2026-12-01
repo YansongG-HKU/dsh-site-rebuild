@@ -2,6 +2,10 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.6] — 2026-12-02
+
+- 新增 `.github/workflows/release-gate.yml` 与 `scripts/verify-release.mjs`：tag 推送时校验 package.json / 运行时常量 / CHANGELOG 三处版本一致。
+- 新增 `npm run verify:release` 本地入口；无行为变更。
 ## [0.2.5] — 2026-12-02
 
 - 面板文件路由与预览共用同一张 MIME 表：`lib/preview.js` 导出 `MIME_TYPES` 与 `mimeFor`，`lib/panel.js` 删掉重复的 `BINARY_TYPES`，并补 `.bmp` 类型；未知扩展名仍回落到 `application/octet-stream`。
