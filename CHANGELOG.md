@@ -2,6 +2,10 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.5] — 2026-12-02
+
+- 面板文件路由与预览共用同一张 MIME 表：`lib/preview.js` 导出 `MIME_TYPES` 与 `mimeFor`，`lib/panel.js` 删掉重复的 `BINARY_TYPES`，并补 `.bmp` 类型；未知扩展名仍回落到 `application/octet-stream`。
+- 面板版本号同步为 `0.2.5`；工作流与工具契约不变，57/57 单元测试、1/1 集成测试通过。
 ## [0.2.4] — 2026-11-19
 
 - 对齐 DeepSeek Harness 0.2.2-rc.5：`engines.dsh` 提升至 `>=0.2.2-rc.5`，面板版本号同步为 `0.2.4`；Host 版本上报与工作流/工具契约不变，56/56 测试通过。

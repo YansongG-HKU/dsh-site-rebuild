@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { Readable } from 'node:stream'
-import { checkLoopbackHost, checkRequestGate, dispatch, fileCandidates, matchRoute, readJsonBody, sendJson, statusForCode } from '../../lib/panel.js'
+import { checkLoopbackHost, checkRequestGate, dispatch, fileCandidates, handleRequest, matchRoute, readJsonBody, sendJson, statusForCode } from '../../lib/panel.js'
+import { MIME_TYPES, mimeFor } from '../../lib/preview.js'
 
 /** A fake web server with an origin. */
 const webServer = { getOrigin: () => 'http://127.0.0.1:3080' }
@@ -116,6 +120,45 @@ test('status codes map the shared failure codes', () => {
   assert.equal(statusForCode('not_ready'), 503)
   assert.equal(statusForCode('timeout'), 504)
   assert.equal(statusForCode('weird'), 500)
+})
+
+test('the file route types captured assets from the shared MIME table', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'craft-panel-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const service = fakeService()
+  const files = new Map()
+  for (const [name, body] of [['logo.svg', '<svg/>'], ['hero.avif', 'avif'], ['mark.bmp', 'bmp'], ['screenshot-1440.png', 'png']]) {
+    const file = join(dir, name)
+    await writeFile(file, body)
+    files.set(name, { path: file, size: body.length, mtime: 'now' })
+  }
+  service.store = { statFile: async (_id, rel) => files.get(rel) ?? null }
+  const captured = {}
+  const res = {
+    headersSent: false,
+    writableEnded: false,
+    writeHead(status, headers) { captured.status = status; captured.headers = headers },
+    end(body) { captured.body = body; captured.ended = true },
+  }
+  await handleRequest({ webServer }, service, { method: 'GET', url: '/dsh-site-rebuild/api/projects/craft-a/file?path=logo.svg', headers: { host: '127.0.0.1:3080' } }, res)
+  assert.equal(captured.status, 200)
+  assert.equal(captured.headers['content-type'], 'image/svg+xml')
+  assert.equal(captured.headers['x-content-type-options'], 'nosniff')
+
+  for (const [name, type] of [['hero.avif', 'image/avif'], ['mark.bmp', 'image/bmp'], ['screenshot-1440.png', 'image/png']]) {
+    const next = { headersSent: false, writableEnded: false, writeHead(status, headers) { captured.status = status; captured.headers = headers }, end(body) { captured.body = body } }
+    await handleRequest({ webServer }, service, { method: 'GET', url: `/dsh-site-rebuild/api/projects/craft-a/file?path=${name}`, headers: { host: '127.0.0.1:3080' } }, next)
+    assert.equal(captured.status, 200, name)
+    assert.equal(captured.headers['content-type'], type, name)
+  }
+
+  const foreign = { headersSent: false, writableEnded: false, writeHead(status, headers) { captured.status = status; captured.headers = headers }, end(body) { captured.body = body } }
+  await handleRequest({ webServer }, service, { method: 'GET', url: '/dsh-site-rebuild/api/projects/craft-a/file?path=logo.svg', headers: { host: 'evil.example' } }, foreign)
+  assert.equal(captured.status, 403)
+
+  assert.equal(mimeFor('a.avif'), MIME_TYPES['.avif'])
+  assert.equal(mimeFor('a.unknown'), 'application/octet-stream')
+  assert.equal(mimeFor(undefined), 'application/octet-stream')
 })
 
 test('sendJson writes one JSON response', () => {
