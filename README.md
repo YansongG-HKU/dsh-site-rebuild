@@ -1,12 +1,12 @@
 # 网站复刻 · dsh-site-rebuild
 
-![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-3c873a) ![License MIT](https://img.shields.io/badge/license-MIT-blue)
+![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-3c873a) [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 > **看懂任何网站，记录证据，做一个自己的版本，并用同一把尺子校验。**
 > 网站复刻工作流（Study → Brief → Build → Check → Ready）的 DSH 原生实现：纯 Node、零运行时第三方依赖、自写 CDP 浏览器驱动 / PNG 编解码 / 像素差 / SSIM / 设计令牌提取，一个共享浏览器进程，六个智能体工具 + 一个侧边栏面板。
 
 - 仓库：<https://github.com/YansongG-HKU/dsh-site-rebuild>
-- 插件包：`dsh-site-rebuild` v0.2.8（MIT），要求 Node.js ≥ 22、DSH `^0.3.0-rc.2`
+- 插件包：`dsh-site-rebuild` v0.2.8（MITNC-1.0），要求 Node.js ≥ 22、DSH `^0.3.0-rc.2`
 - 面板：左侧栏「网站复刻」（order 27；若被插件图标管理隐藏，可在「更多 → 插件图标」里点「显示」）
 - 工具：`craft_study` · `craft_brief` · `craft_check` · `craft_projects` · `craft_evidence` · `craft_serve`
 - 数据目录：`%DSH_HOME%/site-rebuild`（可用 `dataDir` 覆盖）
@@ -163,4 +163,4 @@ dsh-site-rebuild/
 
 - 工作流与“证据即结果 / 净室 vs 深潜 / 噪声掩膜 / 相似度”思路参考 [Craft Anything 概念](https://github.com/storytold/craft-anything)（MIT OR Apache-2.0）。本插件为独立 Node 实现，未复制其 Rust 代码、schema、文案或资产。
 - 感知像素差采用公开的 YIQ 加权思路（pixelmatch 等同类工具的做法）；SSIM 为公开算法。其余代码原创。
-- 许可证 [MIT](LICENSE)；变更历史见 [CHANGELOG.md](CHANGELOG.md)。
+- 许可证 [MITNC-1.0](LICENSE)；变更历史见 [CHANGELOG.md](CHANGELOG.md)。
